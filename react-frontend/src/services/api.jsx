@@ -218,3 +218,29 @@ export const getSupplierMenu = async (slug) => {
     throw error;
   }
 };
+
+// src/services/api.js
+
+// ... (fonctions existantes)
+
+/**
+ * Récupère tous les fournisseurs et leurs produits associés.
+ * @returns {Promise<object[]>} Un tableau d'objets fournisseur avec une liste de produits.
+ */
+export const getAllSuppliersWithProducts = async () => {
+    try {
+        // Nouvelle route API pour la page d'accueil
+        const response = await fetch(`${API_BASE_URL}/suppliers-with-products`);
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to fetch suppliers and products.');
+        }
+
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Error fetching suppliers with products:', error);
+        throw error;
+    }
+};

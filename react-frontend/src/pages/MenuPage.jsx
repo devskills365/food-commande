@@ -108,7 +108,7 @@ const MenuPage = () => {
               <div>
                 <h2 className="text-2xl font-semibold">{product.name}</h2>
                 <p className="text-gray-600 my-2">{product.description}</p>
-                <p className="text-xl font-bold text-blue-600">{product.price.toFixed(2)} €</p>
+                <p className="text-xl font-bold text-blue-600">{product.price.toFixed(2)} CFA</p>
               </div>
               <button
                 onClick={() => handleAddToCart(product)}
@@ -131,13 +131,13 @@ const MenuPage = () => {
             {cart.map((item) => (
               <div key={item.product_id} className="flex justify-between items-center mb-2 border-b pb-2">
                 <span>{item.quantity} x {menu.find(p => p.id === item.product_id).name}</span>
-                <span>{(menu.find(p => p.id === item.product_id).price * item.quantity).toFixed(2)} €</span>
+                <span>{(menu.find(p => p.id === item.product_id).price * item.quantity).toFixed(1)} CFA</span>
               </div>
             ))}
             <div className="flex justify-between font-bold text-xl mt-4 border-t pt-4">
               <span>Total :</span>
               <span>
-                {cart.reduce((total, item) => total + menu.find(p => p.id === item.product_id).price * item.quantity, 0).toFixed(2)} €
+                {cart.reduce((total, item) => total + menu.find(p => p.id === item.product_id).price * item.quantity, 0).toFixed(2)} CFA
               </span>
             </div>
           </div>

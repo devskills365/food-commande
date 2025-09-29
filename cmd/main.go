@@ -61,6 +61,7 @@ func main() {
 	{
 		publicRoutes.POST("/suppliers", api.CreateSupplier)
 		publicRoutes.POST("/suppliers/login", api.LoginSupplier)
+		publicRoutes.GET("/suppliers-with-products", api.GetAllSuppliersWithProducts)
 		publicRoutes.GET("/menu/:url_slug", api.GetSupplierMenu)
 		publicRoutes.POST("/orders", api.CreateOrder)
 	}

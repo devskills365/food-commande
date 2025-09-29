@@ -1,14 +1,14 @@
-// src/pages/RegisterPage.jsx
-
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { registerSupplier } from '../services/api';
 
 const RegisterPage = () => {
   const [name, setName] = useState('');
-  const [urlSlug, setUrlSlug] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [description, setDescription] = useState('');
+  const [address, setAddress] = useState('');
+  const [phone, setPhone] = useState('');
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -16,9 +16,11 @@ const RegisterPage = () => {
     try {
       const supplierData = {
         name,
-        url_slug: urlSlug,
         email,
         password,
+        description,
+        address,
+        phone,
       };
       await registerSupplier(supplierData);
       alert('Inscription réussie ! Vous pouvez maintenant vous connecter.');
@@ -44,16 +46,6 @@ const RegisterPage = () => {
             />
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700">URL personnalisée (slug)</label>
-            <input
-              type="text"
-              value={urlSlug}
-              onChange={(e) => setUrlSlug(e.target.value)}
-              required
-              className="w-full px-4 py-2 mt-1 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
-          <div>
             <label className="text-sm font-medium text-gray-700">Email</label>
             <input
               type="email"
@@ -69,6 +61,35 @@ const RegisterPage = () => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full px-4 py-2 mt-1 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700">Description</label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              required
+              className="w-full px-4 py-2 mt-1 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700">Adresse</label>
+            <input
+              type="text"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              required
+              className="w-full px-4 py-2 mt-1 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700">Téléphone</label>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               required
               className="w-full px-4 py-2 mt-1 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
             />

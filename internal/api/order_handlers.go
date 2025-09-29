@@ -5,6 +5,7 @@ import (
 	"multi/internal/database"
 	"multi/internal/models"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -18,7 +19,6 @@ func GetSupplierOrders(c *gin.Context) {
 	}
 
 	var orders []models.Order
-	// 1. Récupérer toutes les commandes du fournisseur
 	rows, err := database.DB.Query("SELECT id, customer_name, customer_phone, delivery_address, status, created_at FROM orders WHERE supplier_id = ? ORDER BY created_at DESC", supplierID)
 	if err != nil {
 		log.Printf("Error fetching orders for supplier %d: %v", supplierID, err)
@@ -29,13 +29,23 @@ func GetSupplierOrders(c *gin.Context) {
 
 	for rows.Next() {
 		var order models.Order
-		if err := rows.Scan(&order.ID, &order.CustomerName, &order.CustomerPhone, &order.DeliveryAddress, &order.Status, &order.CreatedAt); err != nil {
+		var createdAtStr string // Scanner created_at comme une chaîne
+		if err := rows.Scan(&order.ID, &order.CustomerName, &order.CustomerPhone, &order.DeliveryAddress, &order.Status, &createdAtStr); err != nil {
 			log.Printf("Error scanning order row: %v", err)
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to process orders"})
 			return
 		}
 
-		// 2. Pour chaque commande, récupérer ses articles
+		// Convertir la chaîne en time.Time
+		parsedTime, err := time.Parse("2006-01-02 15:04:05", createdAtStr)
+		if err != nil {
+			log.Printf("Error parsing created_at '%s': %v", createdAtStr, err)
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid date format in database"})
+			return
+		}
+		order.CreatedAt = parsedTime
+
+		// Récupérer les articles de la commande
 		itemRows, err := database.DB.Query("SELECT product_id, quantity, price_at_order FROM order_items WHERE order_id = ?", order.ID)
 		if err != nil {
 			log.Printf("Error fetching order items for order %d: %v", order.ID, err)
