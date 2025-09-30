@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loginSupplier } from '../services/api';
+import { loginSupplier } from '../services';;
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { registerSupplier } from '../services/api';
+import { registerSupplier } from '../services';
 
 const RegisterPage = () => {
   const [name, setName] = useState('');

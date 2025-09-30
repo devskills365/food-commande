@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { getSupplierMenu,createOrder } from '../services/api';
+import { getSupplierMenu,createOrder } from '../services';
 
 
 const MenuPage = () => {

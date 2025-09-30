@@ -9,39 +9,35 @@ import (
 	"time"
 
 	"github.com/gin-contrib/cors"
-
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
 
 func main() {
-	// Charger les variables d'environnement
+	// ... (Logique de chargement d'environnement et de base de données inchangée) ...
 	err := godotenv.Load()
 	if err != nil {
 		log.Println("No .env file found, using system environment variables.")
 	}
 
-	// Connexion à la base
 	database.InitDB()
-
-	// Router Gin
 	router := gin.Default()
-	// Middleware CORS
+
+	// ... (Middleware CORS inchangé) ...
 	router.Use(cors.New(cors.Config{
-		AllowOrigins: []string{"*"}, // à restreindre en prod
-		AllowMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-		AllowHeaders: []string{"Origin", "Content-Type", "Authorization", "Accept",
-			"X-Requested-With"},
+		AllowOrigins:     []string{"*"},
+		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization", "Accept", "X-Requested-With"},
 		ExposeHeaders:    []string{"Content-Length"},
 		AllowCredentials: true,
 		MaxAge:           12 * time.Hour,
 	}))
 
-	// Gérer explicitement les OPTIONS pour éviter 404
 	router.OPTIONS("/*path", func(c *gin.Context) {
 		c.Status(http.StatusOK)
 	})
-	// Routes de base
+
+	// ... (Routes de base et gestion des fichiers statiques inchangées) ...
 	router.GET("/", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "Bienvenue sur l'API de commande de repas!",
@@ -55,6 +51,12 @@ func main() {
 		}
 		c.JSON(http.StatusOK, gin.H{"status": "database up"})
 	})
+
+	uploadDir := "./uploads/products"
+	if err := os.MkdirAll(uploadDir, os.ModePerm); err != nil {
+		log.Fatalf("Failed to create upload directory: %v", err)
+	}
+	router.Static("/uploads", "./uploads")
 
 	// --- Routes publiques ---
 	publicRoutes := router.Group("/api")
@@ -81,13 +83,14 @@ func main() {
 
 		// Commandes
 		privateRoutes.GET("/orders", api.GetSupplierOrders)
-		privateRoutes.PUT("/orders/:id/status", api.UpdateOrderStatus)
+		// 💡 MISE À JOUR CRITIQUE : Suppression de '/status' pour correspondre à l'appel PUT /api/orders/:id
+		privateRoutes.PUT("/orders/:id", api.UpdateOrderStatus)
 	}
 
 	// Lancer le serveur
 	port := os.Getenv("PORT")
 	if port == "" {
-		port = "8080"
+		port = "8081"
 	}
 	log.Printf("Server starting on port %s...", port)
 	if err := router.Run(":" + port); err != nil {
