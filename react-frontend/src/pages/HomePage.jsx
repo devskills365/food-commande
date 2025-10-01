@@ -1,15 +1,16 @@
-//src/pages/HomePage.jsx
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAllSuppliersWithProducts, createOrder } from '../services';
 
+// 💡 Nouveaux imports nécessaires pour le client
+import { clientLogout } from '../services/clientService';
+import ClientCheckoutForm from '../components/client/ClientCheckoutForm';
+
 // Importation des sous-composants
-// NOUVEAU: Importation du composant PageHeader
 import PageHeader from '../components/common/PageHeader'; 
-import LoadingSpinner from '../components/common/LoadingSpinner'; // Réutilisez le composant 'LoadingSpinner'
+import LoadingSpinner from '../components/common/LoadingSpinner'; 
 import SuppliersList from '../components/home/SuppliersList';
-import OrderModal from '../components/home/OrderModal';
-import { FaArrowLeft, FaArrowRight } from 'react-icons/fa'; // Garder ici pour le passage aux sous-composants
+import { FaArrowLeft, FaArrowRight } from 'react-icons/fa'; 
 
 const imageUrl = "http://localhost:8081";
 
@@ -19,18 +20,16 @@ const HomePage = () => {
   const [error, setError] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  
+  // état minimal pour quantité
   const [orderData, setOrderData] = useState({
     quantity: 1,
-    customer_name: '',
-    customer_phone: '',
-    delivery_address: '',
   });
   const navigate = useNavigate();
 
-  // Références pour gérer le défilement du carrousel (maintenues ici pour la logique)
   const scrollRefs = {};
 
-  // Logique de récupération des données
+  // Récupération des fournisseurs et produits
   useEffect(() => {
     const fetchSuppliers = async () => {
       setLoading(true);
@@ -48,30 +47,35 @@ const HomePage = () => {
     fetchSuppliers();
   }, []);
 
-  // Handlers pour la modal
-  const handleOpenOrderModal = (productId, supplierId) => {
-    setSelectedProduct({ productId, supplierId });
+  // Ouverture modal
+  const handleOpenOrderModal = (productId, supplierId, productPrice) => {
+    setSelectedProduct({ productId, supplierId, price: productPrice });
     setIsModalOpen(true);
   };
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    setOrderData({ quantity: 1, customer_name: '', customer_phone: '', delivery_address: '' });
+    setOrderData({ quantity: 1 });
     setSelectedProduct(null);
   };
 
-  const handleOrder = async (e) => {
-    e.preventDefault();
+  // ⚡ Correction : utiliser les infos venant de ClientCheckoutForm
+  const handleFinalizeOrder = async (orderInfo) => {
     if (!selectedProduct) return;
 
     try {
       const order = {
-        items: [{ product_id: selectedProduct.productId, quantity: orderData.quantity }],
+        items: [
+          { product_id: selectedProduct.productId, quantity: orderData.quantity }
+        ],
         supplier_id: selectedProduct.supplierId,
-        customer_name: orderData.customer_name,
-        customer_phone: orderData.customer_phone,
-        delivery_address: orderData.delivery_address,
+
+        // ✅ On prend les données saisies par l’utilisateur
+        customer_name: orderInfo.customer_name,
+        customer_phone: orderInfo.customer_phone,
+        delivery_address: orderInfo.delivery_address,
       };
+      
       await createOrder(order);
       alert('Commande passée avec succès !');
       handleCloseModal();
@@ -80,7 +84,7 @@ const HomePage = () => {
     }
   };
 
-  // Fonctions de défilement du carrousel
+  // Fonctions de défilement
   const scrollLeft = useCallback((supplierId) => {
     const container = scrollRefs[supplierId];
     if (container) {
@@ -101,27 +105,15 @@ const HomePage = () => {
   if (error) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        {/* Ajouter le header même en cas d'erreur pour la navigation */}
         <PageHeader /> 
         <p className="text-lg text-red-600 font-medium">{error}</p>
       </div>
     );
   }
 
-  if (error) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <p className="text-lg text-red-600 font-medium">{error}</p>
-      </div>
-    );
-  }
-
-   return (
-      <div className="min-h-screen bg-gray-50">
-      
+  return (
+    <div className="min-h-screen bg-gray-50">
       <PageHeader /> 
-
-      {/* AJOUT DE mt-16 (marge supérieure de 4rem, égale à h-16 du header) */}
       <div className="py-8 px-4 sm:px-6 lg:px-8 mt-16"> 
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
@@ -135,16 +127,20 @@ const HomePage = () => {
             scrollRefs={scrollRefs}
             scrollLeft={scrollLeft}
             scrollRight={scrollRight}
-            onProductClick={handleOpenOrderModal}
+            onProductClick={(productId, supplierId, productPrice) => 
+              handleOpenOrderModal(productId, supplierId, productPrice)
+            }
           />
 
-          <OrderModal
-            isModalOpen={isModalOpen}
-            orderData={orderData}
-            setOrderData={setOrderData}
-            handleOrder={handleOrder}
-            handleCloseModal={handleCloseModal}
-      />
+          {isModalOpen && selectedProduct && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+              <ClientCheckoutForm
+                totalAmount={(selectedProduct.price || 0) * orderData.quantity}
+                onOrderValidated={handleFinalizeOrder} // ✅ correction
+                onCancel={handleCloseModal}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -3,6 +3,7 @@
 // Importation de toutes les fonctions de gestion de l'API par domaine
 import { apiFetch } from './api/base'; 
 // Fonctions de base et d'authentification
+const API_URL = "http://localhost:8081/api"; 
 import {
   getToken,
   setToken,
@@ -74,4 +75,23 @@ export const updateOrderStatus = async (orderId, newStatus) => {
         method: 'PUT',
         body: JSON.stringify({ status: newStatus }),
     }, true); 
+};
+
+
+export const updateProduct = async (productId, formData) => {
+  const token = localStorage.getItem('token');
+  const response = await fetch(`${API_URL}/products/${productId}`, {
+    method: 'PUT', // Utilisation de PUT pour la mise à jour
+    headers: {
+      'Authorization': `Bearer ${token}`,
+
+    },
+    body: formData, // Les données, y compris le fichier image
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+    throw new Error(errorData.error || `Erreur de la requête: ${response.status}`);
+  }
+
 };

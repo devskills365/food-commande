@@ -1,3 +1,5 @@
+
+//src/components/dashboard/Dashboard.jsx
 import React from 'react';
 
 const DashboardLayout = ({ currentView, setCurrentView, children }) => {

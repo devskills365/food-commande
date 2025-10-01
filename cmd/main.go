@@ -14,7 +14,7 @@ import (
 )
 
 func main() {
-	// ... (Logique de chargement d'environnement et de base de données inchangée) ...
+
 	err := godotenv.Load()
 	if err != nil {
 		log.Println("No .env file found, using system environment variables.")
@@ -23,7 +23,6 @@ func main() {
 	database.InitDB()
 	router := gin.Default()
 
-	// ... (Middleware CORS inchangé) ...
 	router.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"*"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
@@ -37,7 +36,6 @@ func main() {
 		c.Status(http.StatusOK)
 	})
 
-	// ... (Routes de base et gestion des fichiers statiques inchangées) ...
 	router.GET("/", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"message": "Bienvenue sur l'API de commande de repas!",
@@ -61,16 +59,23 @@ func main() {
 	// --- Routes publiques ---
 	publicRoutes := router.Group("/api")
 	{
+		// Routes Fournisseurs publiques
 		publicRoutes.POST("/suppliers", api.CreateSupplier)
 		publicRoutes.POST("/suppliers/login", api.LoginSupplier)
+
+		// Routes Client publiques
+		publicRoutes.POST("/client/validate", api.ValidateClient) // ✅ route correcte
+		publicRoutes.POST("/client/register", api.RegisterClient)
+
+		// Routes publiques générales (Menus, Commandes non authentifiées)
 		publicRoutes.GET("/suppliers-with-products", api.GetAllSuppliersWithProducts)
 		publicRoutes.GET("/menu/:url_slug", api.GetSupplierMenu)
 		publicRoutes.POST("/orders", api.CreateOrder)
 	}
 
-	// --- Routes privées protégées par JWT ---
+	// --- Routes privées protégées par JWT Fournisseur ---
 	privateRoutes := router.Group("/api")
-	privateRoutes.Use(api.AuthMiddleware())
+	privateRoutes.Use(api.AuthMiddleware()) // AuthMiddleware est pour les FOURNISSEURS
 	{
 		// Profil fournisseur
 		privateRoutes.GET("/suppliers/me", api.GetSupplierProfile)
@@ -81,10 +86,19 @@ func main() {
 		privateRoutes.DELETE("/products/:id", api.DeleteProduct)
 		privateRoutes.GET("/products", api.GetSupplierProducts)
 
-		// Commandes
+		// Commandes (pour le fournisseur)
 		privateRoutes.GET("/orders", api.GetSupplierOrders)
-		// 💡 MISE À JOUR CRITIQUE : Suppression de '/status' pour correspondre à l'appel PUT /api/orders/:id
 		privateRoutes.PUT("/orders/:id", api.UpdateOrderStatus)
+	}
+
+	// 💡 NOUVEAU: Routes privées protégées par JWT Client
+	clientRoutes := router.Group("/api/client")
+	clientRoutes.Use(api.AuthClientMiddleware()) // AuthClientMiddleware est pour les CLIENTS
+	{
+		// Recommandations
+		clientRoutes.POST("/recommendations", api.CreateRecommendation)
+
+		// ... Ajoutez d'autres routes client authentifiées ici si nécessaire (ex: /me)
 	}
 
 	// Lancer le serveur
